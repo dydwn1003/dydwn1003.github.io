@@ -16,12 +16,18 @@
   var PLAY = 'https://play.google.com/store/apps/details?id=com.jeoseungsaja.idle';
   var IOS = 'https://apps.apple.com/app/id6832605954';
   var src = (location.search.match(/[?&]src=([^&]+)/) || [])[1];
-  if (src) PLAY += '&referrer=' + encodeURIComponent('utm_source=' + decodeURIComponent(src) + '&utm_medium=link');
+  if (src) PLAY += '&referrer=' + encodeURIComponent('utm_source=' + decodeURIComponent(src) + '&utm_medium=link&utm_campaign=' + decodeURIComponent(src));
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); // iPad는 Mac처럼 보임
   var android = /Android/i.test(ua);
+  // 클릭 세기 (출처 · 기기만, 공개용 키) → Supabase link_hit
+  try {
+    fetch('https://eurinhfamcdygqxepmdg.supabase.co/rest/v1/rpc/link_hit', { method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_6eRHjUVJ3CJG37CcG_DB6g_hl-DDmhu' },
+      body: JSON.stringify({ p_src: src ? decodeURIComponent(src) : '', p_os: ios ? 'ios' : android ? 'android' : 'etc' }) }).catch(function () {});
+  } catch (e) {}
   window.__links = { play: PLAY, ios: IOS };
-  if (ios) location.replace(IOS); else if (android) location.replace(PLAY);
+  if (ios || android) setTimeout(function () { location.replace(ios ? IOS : PLAY); }, 250); // 기록 보낼 틈
 })();
 </script>
 <style>
